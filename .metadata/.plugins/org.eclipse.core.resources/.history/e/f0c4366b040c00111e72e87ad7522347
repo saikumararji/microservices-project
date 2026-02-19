@@ -1,0 +1,44 @@
+package com.pg.payment.service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.pg.payment.entity.Payment;
+import com.pg.payment.repository.PaymentRepository;
+
+@Service
+public class PaymentService {
+
+	@Autowired
+	private PaymentRepository paymentRepository;
+
+	public Payment createPayment(Payment payment) {
+
+		payment.setPaymentDate(LocalDate.now());
+
+		if (payment.getStatus() == null) {
+
+			payment.setStatus("PAID");
+		}
+
+		return paymentRepository.save(payment);
+	}
+
+	public List<Payment> getAllPayments() {
+
+		return paymentRepository.findAll();
+	}
+
+	public List<Payment> getPaymentsByTenant(Long tenantId) {
+
+		return paymentRepository.findByTenantId(tenantId);
+	}
+	
+	public List<Payment> getPendingStatus(String status){
+		
+		return paymentRepository.findByStatus("PENDING");
+	}
+}

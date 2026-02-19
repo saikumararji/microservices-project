@@ -1,0 +1,61 @@
+package com.pg.tenant.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import com.pg.tenant.entity.Tenant;
+import com.pg.tenant.service.TenantService;
+
+@RestController
+@RequestMapping("/tenants")
+public class TenantController {
+
+    @Autowired
+    private TenantService tenantService;
+
+    
+    // admin only can create tenant
+    @PostMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Tenant createTenant(@RequestBody Tenant tenant) {
+        return tenantService.createTenant(tenant);
+    }
+
+    
+    // admin only can get all tenants
+    @GetMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<Tenant> getAllTenants() {
+        return tenantService.getAllTenants();
+    }
+
+    
+    // admin only can get tenant by Id
+    
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Tenant getTenantById(@PathVariable Long id) {
+        return tenantService.getTenantById(id);
+    }
+
+    
+    // admin and same tenant can get tenant by email
+   
+    @GetMapping("/email/{email}")
+    @PreAuthorize("hasAuthority('ADMIN') or #email == authentication.name")
+    public Tenant getTenantByEmail(@PathVariable String email) {
+        return tenantService.getTenantByEmail(email);
+    }
+
+    
+    // admin only can vacate the tenant by id
+    
+    @PutMapping("/vacate/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public Tenant vacateTenant(@PathVariable Long id) {
+        return tenantService.vacateTenant(id);
+    }
+}

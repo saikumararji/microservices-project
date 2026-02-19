@@ -1,0 +1,5 @@
+package com.pg.auth.service;
+
+public class AuthService {
+
+}

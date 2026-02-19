@@ -1,0 +1,41 @@
+package com.pg.auth.service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.pg.auth.entity.User;
+import com.pg.auth.repository.UserRepository;
+import com.pg.auth.security.JwtUtil;
+
+@Service
+public class AuthService {
+
+	@Autowired
+	private UserRepository userRepository;
+	
+	@Autowired
+	private JwtUtil jwtUtil;
+
+	public User register(User user) {
+		return userRepository.save(user);
+	}
+
+	public String login(String email, String password) {
+
+	    User user = userRepository.findByEmail(email).orElse(null);
+
+	    if (user == null) {
+	        return "Email Not Found";
+	    }
+
+	    System.out.println("DB Password: " + user.getPassword());
+	    System.out.println("Entered Password: " + password);
+
+	    if (!user.getPassword().equals(password)) {
+	        return "Password Incorrect";
+	    }
+
+	    return jwtUtil.generateToken(user.getEmail());
+	}
+
+}

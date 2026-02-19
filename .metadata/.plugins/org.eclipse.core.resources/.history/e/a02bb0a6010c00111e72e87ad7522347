@@ -1,0 +1,5 @@
+package com.pg.payment.entity;
+
+public class Payment {
+
+}

@@ -1,0 +1,5 @@
+package com.pg.auth.dto;
+
+public class AuthResponse {
+
+}

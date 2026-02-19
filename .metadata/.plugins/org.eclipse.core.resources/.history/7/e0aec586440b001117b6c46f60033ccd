@@ -1,0 +1,36 @@
+package com.pg.tenant.service;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.pg.tenant.entity.Tenant;
+import com.pg.tenant.repository.TenantRepository;
+
+@Service
+public class TenantService {
+	
+	@Autowired
+	private TenantRepository tenantRepository;
+	
+	public Tenant createTenant(Tenant tenant) {
+		
+		tenant.setStatus("Active");
+		tenant.setJoinDate(LocalDate.now());
+		
+		return tenantRepository.save(tenant);
+	}
+	
+	public List<Tenant> getAllTenants(){
+		
+		return tenantRepository.findAll();
+	}
+	
+	public Tenant getTenantById(Long id) {
+		
+		return tenantRepository.getById(id);
+	}
+
+}

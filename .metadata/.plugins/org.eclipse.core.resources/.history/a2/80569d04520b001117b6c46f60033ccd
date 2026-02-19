@@ -1,0 +1,33 @@
+package com.pg.room.controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.pg.room.RoomService;
+import com.pg.room.entity.Room;
+
+@RestController
+@RequestMapping("/rooms")
+public class RoomController {
+
+	@Autowired
+    private RoomService roomService;
+	
+	@PostMapping
+	public Room createRoom(@RequestBody Room room) {
+		
+		return roomService.createRoom(room);
+	}
+	
+	@GetMapping
+	public List<Room> getAllRooms(){
+		
+		return roomService.getAllRooms();
+	}
+}

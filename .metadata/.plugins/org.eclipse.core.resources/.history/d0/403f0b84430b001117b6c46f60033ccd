@@ -1,0 +1,5 @@
+package com.pg.tenant.service;
+
+public class TenantService {
+
+}

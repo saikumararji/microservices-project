@@ -1,0 +1,92 @@
+package com.pg.payment.service;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import com.pg.payment.dto.DashboardResponse;
+import com.pg.payment.entity.Payment;
+import com.pg.payment.feign.TenantClient;
+import com.pg.payment.repository.PaymentRepository;
+
+@Service
+public class PaymentService {
+
+	@Autowired
+	private PaymentRepository paymentRepository;
+	
+	@Autowired
+	private TenantClient tenantClient;
+
+
+	public Payment createPayment(Payment payment) {
+
+		Object tenant = tenantClient.getTenantById(payment.getTenantId());
+		
+		if(tenant == null) {
+			
+			throw new RuntimeException("Tenant not found");
+		}
+		
+		payment.setPaymentDate(LocalDate.now());
+		payment.setMonth(YearMonth.now().toString());
+
+		return paymentRepository.save(payment);
+	}
+
+	public List<Payment> getAllPayments() {
+
+		return paymentRepository.findAll();
+	}
+
+	public List<Payment> getPaymentsByTenant(Long tenantId) {
+
+		return paymentRepository.findByTenantId(tenantId);
+	}
+	
+	public List<Payment> getPendingPayments(){
+		
+		return paymentRepository.findByStatus("PENDING");
+	}
+	
+	@Autowired
+	private RestTemplate restTemplate;
+
+	public DashboardResponse getDashboardData() {
+
+	    Long totalTenants =
+	            restTemplate.getForObject("http://localhost:8082/tenants/count", Long.class);
+
+	    List<?> rooms =
+	            restTemplate.getForObject("http://localhost:8083/rooms", List.class);
+
+	    long totalRooms = rooms.size();
+
+	    long occupiedRooms =
+	            rooms.stream()
+	                 .filter(r -> ((java.util.Map<?,?>) r).get("occupiedBeds").equals(1))
+	                 .count();
+
+	    long availableRooms = totalRooms - occupiedRooms;
+
+	    double totalRevenue =
+	            paymentRepository.sumPaidAmount();
+
+	    long pendingPayments =
+	            paymentRepository.countByStatus("PENDING");
+
+	    return new DashboardResponse(
+	            totalTenants,
+	            totalRooms,
+	            occupiedRooms,
+	            availableRooms,
+	            totalRevenue,
+	            pendingPayments
+	    );
+	}
+
+}

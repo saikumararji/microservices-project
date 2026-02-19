@@ -1,0 +1,5 @@
+package com.pg.payment.dto;
+
+public class DashboardResponse {
+
+}

@@ -1,0 +1,5 @@
+package com.pg.tenant.entity;
+
+public class Tenant {
+
+}

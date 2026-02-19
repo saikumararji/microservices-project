@@ -1,0 +1,5 @@
+package com.pg.room.config;
+
+public class SecurityConfig {
+
+}

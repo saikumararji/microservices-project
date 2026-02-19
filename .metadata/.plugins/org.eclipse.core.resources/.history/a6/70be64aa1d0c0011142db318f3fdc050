@@ -1,0 +1,5 @@
+package com.pg.payment.security;
+
+public class JwtRequestInterceptor {
+
+}
